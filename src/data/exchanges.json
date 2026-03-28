@@ -1,212 +1,107 @@
 [
     {
-        "name": "Binance",
+        "name": "Equinix NY4",
+        "location": "New York, USA",
+        "lat": 40.7128,
+        "lng": -74.0060,
+        "provider": "AWS"
+    },
+    {
+        "name": "Cloudflare FRA",
         "location": "Frankfurt, Germany",
         "lat": 50.1109,
         "lng": 8.6821,
         "provider": "AWS"
     },
     {
-        "name": "Coinbase",
-        "location": "Dublin, Ireland",
-        "lat": 53.3498,
-        "lng": -6.2603,
-        "provider": "AWS"
-    },
-    {
-        "name": "Kraken",
+        "name": "Fastly LON",
         "location": "London, UK",
         "lat": 51.5074,
         "lng": -0.1278,
         "provider": "AWS"
     },
     {
-        "name": "Bitfinex",
-        "location": "Hong Kong",
-        "lat": 22.3964,
-        "lng": 114.1095,
-        "provider": "GCP"
-    },
-    {
-        "name": "Bittrex",
-        "location": "Seattle, USA",
-        "lat": 47.6062,
-        "lng": -122.3321,
-        "provider": "Azure"
-    },
-    {
-        "name": "Deribit",
-        "location": "Amsterdam, Netherlands",
-        "lat": 52.3676,
-        "lng": 4.9041,
-        "provider": "GCP"
-    },
-    {
-        "name": "Bybit",
+        "name": "CyrusOne SG1",
         "location": "Singapore",
         "lat": 1.3521,
         "lng": 103.8198,
         "provider": "AWS"
     },
     {
-        "name": "OKX",
+        "name": "NTT Tokyo",
         "location": "Tokyo, Japan",
         "lat": 35.6895,
         "lng": 139.6917,
         "provider": "Azure"
     },
     {
-        "name": "Huobi",
-        "location": "Seoul, South Korea",
-        "lat": 37.5665,
-        "lng": 126.9780,
-        "provider": "GCP"
-    },
-    {
-        "name": "Bitstamp",
-        "location": "Luxembourg City, Luxembourg",
-        "lat": 49.6117,
-        "lng": 6.1319,
-        "provider": "AWS"
-    },
-    {
-        "name": "Gate.io",
-        "location": "Toronto, Canada",
-        "lat": 43.651070,
-        "lng": -79.347015,
+        "name": "Equinix SY1",
+        "location": "Sydney, Australia",
+        "lat": -33.8688,
+        "lng": 151.2093,
         "provider": "Azure"
     },
     {
-        "name": "KuCoin",
+        "name": "Digital Realty DUB",
+        "location": "Dublin, Ireland",
+        "lat": 53.3498,
+        "lng": -6.2603,
+        "provider": "Azure"
+    },
+    {
+        "name": "Interxion PAR1",
+        "location": "Paris, France",
+        "lat": 48.8566,
+        "lng": 2.3522,
+        "provider": "GCP"
+    },
+    {
+        "name": "Equinix SP1",
+        "location": "São Paulo, Brazil",
+        "lat": -23.5505,
+        "lng": -46.6333,
+        "provider": "AWS"
+    },
+    {
+        "name": "CoreSite LA1",
+        "location": "Los Angeles, USA",
+        "lat": 34.0522,
+        "lng": -118.2437,
+        "provider": "GCP"
+    },
+    {
+        "name": "Telehouse HK",
+        "location": "Hong Kong",
+        "lat": 22.3193,
+        "lng": 114.1694,
+        "provider": "Azure"
+    },
+    {
+        "name": "STT Mumbai",
         "location": "Mumbai, India",
         "lat": 19.0760,
         "lng": 72.8777,
         "provider": "GCP"
     },
     {
-        "name": "Bitmex",
-        "location": "San Francisco, USA",
-        "lat": 37.7749,
-        "lng": -122.4194,
-        "provider": "AWS"
-    },
-    {
-        "name": "Poloniex",
-        "location": "Dallas, USA",
-        "lat": 32.7767,
-        "lng": -96.7970,
+        "name": "Global Switch AMS",
+        "location": "Amsterdam, Netherlands",
+        "lat": 52.3676,
+        "lng": 4.9041,
         "provider": "Azure"
     },
     {
-        "name": "Crypto.com",
-        "location": "Zürich, Switzerland",
-        "lat": 47.3769,
-        "lng": 8.5417,
+        "name": "Equinix DX1",
+        "location": "Dubai, UAE",
+        "lat": 25.2048,
+        "lng": 55.2708,
+        "provider": "AWS"
+    },
+    {
+        "name": "Teraco JNB1",
+        "location": "Johannesburg, RSA",
+        "lat": -26.2041,
+        "lng": 28.0473,
         "provider": "GCP"
-    },
-    {
-        "name": "Upbit",
-        "location": "Busan, South Korea",
-        "lat": 35.1796,
-        "lng": 129.0756,
-        "provider": "AWS"
-    },
-    {
-        "name": "WazirX",
-        "location": "Bangalore, India",
-        "lat": 12.9716,
-        "lng": 77.5946,
-        "provider": "Azure"
-    },
-    {
-        "name": "Coincheck",
-        "location": "Osaka, Japan",
-        "lat": 34.6937,
-        "lng": 135.5023,
-        "provider": "GCP"
-    },
-    {
-        "name": "Bitso",
-        "location": "Mexico City, Mexico",
-        "lat": 19.4326,
-        "lng": -99.1332,
-        "provider": "AWS"
-    },
-    {
-        "name": "Bithumb",
-        "location": "Daegu, South Korea",
-        "lat": 35.8722,
-        "lng": 128.6025,
-        "provider": "Azure"
-    },
-    {
-        "name": "Luno",
-        "location": "Cape Town, South Africa",
-        "lat": -33.9249,
-        "lng": 18.4241,
-        "provider": "GCP"
-    },
-    {
-        "name": "Rain",
-        "location": "Manama, Bahrain",
-        "lat": 26.2235,
-        "lng": 50.5876,
-        "provider": "AWS"
-    },
-    {
-        "name": "Liquid",
-        "location": "Jakarta, Indonesia",
-        "lat": -6.2088,
-        "lng": 106.8456,
-        "provider": "Azure"
-    },
-    {
-        "name": "Bitbank",
-        "location": "Nagoya, Japan",
-        "lat": 35.1815,
-        "lng": 136.9066,
-        "provider": "AWS"
-    },
-    {
-        "name": "EXMO",
-        "location": "Kyiv, Ukraine",
-        "lat": 50.4501,
-        "lng": 30.5234,
-        "provider": "GCP"
-    },
-    {
-        "name": "Indodax",
-        "location": "Bali, Indonesia",
-        "lat": -8.3405,
-        "lng": 115.0920,
-        "provider": "AWS"
-    },
-    {
-        "name": "BitFlyer",
-        "location": "Osaka, Japan",
-        "lat": 34.6937,
-        "lng": 135.5023,
-        "provider": "Azure"
-    },
-    {
-        "name": "Unocoin",
-        "location": "Hyderabad, India",
-        "lat": 17.3850,
-        "lng": 78.4867,
-        "provider": "GCP"
-    },
-    {
-        "name": "CoinDCX",
-        "location": "Delhi, India",
-        "lat": 28.6139,
-        "lng": 77.2090,
-        "provider": "Azure"
-    },
-    {
-        "name": "Paxful",
-        "location": "Lagos, Nigeria",
-        "lat": 6.5244,
-        "lng": 3.3792,
-        "provider": "AWS"
     }
 ]

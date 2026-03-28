@@ -1,7 +1,7 @@
 'use client';
 
 import React from "react";
-import { CartesianGrid, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Line } from "recharts";
+import { AreaChart, Area, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 interface LatencyPoint {
   timestamp: number;
@@ -15,11 +15,6 @@ interface LatencyChartProps {
   selectedRegion: string | null;
 }
 
-function formatTime(ts: number) {
-  const d = new Date(ts * 1000);
-  return d.toLocaleDateString([], { hour: '2-digit', minute: '2-digit' });
-}
-
 export default function LatencyChart({
   history,
   loading,
@@ -28,83 +23,87 @@ export default function LatencyChart({
 }: LatencyChartProps) {
   if (!selectedExchange || !selectedRegion) {
     return (
-      <section className="bg-cyan-900 p-2 mb-2 mt-2 shadow-lg min-h-[250px] flex items-center justify-center text-green-300 select-none">
-        Please select an exchange and region to view latency trends.
+      <section className="p-2 mb-2 mt-2 min-h-[250px] flex items-center justify-center text-gray-400 select-none text-sm text-center">
+        Select a node and region connection to view historic latency trends.
       </section>
     );
   }
 
-  if (loading) {
+  if (loading || !history.length) {
     return (
-      <section className="bg-cyan-900 p-2 mb-2 shadow-lg min-h-[250px] flex items-center justify-center text-white select-none">
-        Loading data...
-      </section>
-    );
-  }
-
-  if (!history.length) {
-    return (
-      <section className="bg-cyan-900 p-2 mb-2 shadow-lg min-h-[250px] flex items-center justify-center text-green-300 select-none">
-        No latency data available for {selectedExchange} in {selectedRegion}
+      <section className="p-2 mb-2 min-h-[250px] flex items-center justify-center text-white select-none text-sm animate-pulse">
+        {loading ? "Loading telemetry data..." : `No telemetry available for ${selectedExchange} to ${selectedRegion}`}
       </section>
     );
   }
 
   const latencies = history.map((p) => p.latency);
   const min = Math.min(...latencies);
-  const max = Math.max(...latencies)
+  const max = Math.max(...latencies);
   const avg = Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length);
 
   return (
-    <section className="bg-cyan-900 mt-2 bg-opacity-90 rounded mb-2 shadow-lg w-full p-2 max-w-md text-white font-medium font-inter select-none">
-      <h2 className="text-xl font-semibold">
-        Latency Trends: <span className="text-white">{selectedExchange}</span>
+    <section className="w-full text-white font-medium font-sans select-none">
+      <h2 className="text-lg font-bold mb-1 tracking-wide">
+        Trajectory Telemetry: <span className="text-[#48C6EF]">{selectedExchange}</span>
       </h2>
-      <p className="mb-4">
-        <strong className="text-green-400">Min:</strong> {min} ms &nbsp;|&nbsp;
-        <strong className="text-red-400">Max:</strong> {max} ms &nbsp;|&nbsp;
-        <strong className="text-orange-400">Avg:</strong> {avg} ms
+      <p className="mb-6 text-xs text-gray-400 flex gap-3 border-b border-white/10 pb-3">
+        <span><strong className="text-green-400">Min:</strong> {min}ms</span>
+        <span><strong className="text-red-400">Max:</strong> {max}ms</span>
+        <span><strong className="text-orange-400">Avg:</strong> {avg}ms</span>
       </p>
-      <div className="w-full h-56">
+      <div className="w-full h-48">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={history}>
-            <CartesianGrid stroke="#334155" strokeDasharray="3 3" />
+          <AreaChart data={history}>
+            <defs>
+              <linearGradient id="colorLatency" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#48C6EF" stopOpacity={0.4}/>
+                <stop offset="95%" stopColor="#48C6EF" stopOpacity={0}/>
+              </linearGradient>
+            </defs>
+            <CartesianGrid stroke="#ffffff" strokeOpacity={0.05} vertical={false} />
             <XAxis
               dataKey="timestamp"
               tickFormatter={(ts) => 
-                new Date(ts).toLocaleString('en-US', {
-                  month: 'short',
-                  day: 'numeric', 
+                new Date(ts).toLocaleTimeString([], {
                   hour: '2-digit', 
-                  minute: '2-digit' 
+                  minute: '2-digit',
+                  second: '2-digit'
                 })
               }
-              stroke="#8ffffb"
+              stroke="#a1a1aa"
+              tick={{ fill: '#a1a1aa', fontSize: 10 }}
               minTickGap={20}
+              tickLine={false}
+              axisLine={false}
             />
             <YAxis
-              domain={['dataMin - 10', 'dataMax + 10']}
-              stroke="#8ffffb"
+              domain={['dataMin - 5', 'dataMax + 5']}
+              stroke="#a1a1aa"
               allowDecimals={false}
-              width={40}
+              width={30}
+              tick={{ fill: '#a1a1aa', fontSize: 10 }}
+              tickLine={false}
+              axisLine={false}
             />
             <Tooltip
               labelFormatter={(label) =>
-                new Date(label * 1).toLocaleString()
+                new Date(label * 1).toLocaleTimeString()
               }
-              contentStyle={{ backgroundColor: '#1e293b', borderRadius: 6 }}
-              labelStyle={{ color: '#e0e7ff' }}
-              itemStyle={{ color: '#e0e7ff' }}
+              contentStyle={{ backgroundColor: 'rgba(15, 23, 42, 0.9)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', backdropFilter: 'blur(4px)' }}
+              itemStyle={{ color: '#48C6EF', fontWeight: 'bold' }}
             />
-            <Line
+            <Area
               type="monotone"
               dataKey="latency"
-              stroke="#ffb400"
+              stroke="#48C6EF"
               strokeWidth={2}
-              dot={false}
-              animationDuration={500}
+              fillOpacity={1}
+              fill="url(#colorLatency)"
+              isAnimationActive={false} // Disable to avoid constant redrawing on live updates
+              activeDot={{ r: 4, fill: '#48C6EF', stroke: '#fff', strokeWidth: 2 }}
             />
-          </LineChart>
+          </AreaChart>
         </ResponsiveContainer>
       </div>
     </section>

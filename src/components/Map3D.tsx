@@ -1,4 +1,5 @@
 'use client';
+import React, { useMemo } from 'react';
 
 import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls, Stars } from "@react-three/drei";
@@ -38,7 +39,8 @@ function Markers({
   regionPositions: [number, number, number][];
 }) {
   const cameraDistance = useThree((state) => state.camera.position.length());
-  const markerScale = Math.max(0.02, Math.min(0.06, 0.3 / cameraDistance));
+  // Base scale relative to 100-radius globe
+  const markerScale = Math.max(0.6, Math.min(1.5, 300 / cameraDistance));
 
   // Filtered Exchanges and Regions
   const filteredExchanges = exchanges.filter(
@@ -62,6 +64,7 @@ function Markers({
 
   return (
     <>
+      {/* Clusters/Regions */}
       {filters.showClusters && regions
         .filter(r =>
           filters.provider === "All" || r.provider === filters.provider
@@ -75,10 +78,10 @@ function Markers({
               position={[x, y, z]}
               scale={[1, 1, 0.6]}
             >
-              <sphereGeometry args={[0.2, 10, 10]} />
-              <meshStandardMaterial
+              <sphereGeometry args={[5, 16, 16]} />
+              <meshBasicMaterial
                 color={color}
-                opacity={0.13}
+                opacity={0.1}
                 transparent
                 depthWrite={false}
                 blending={THREE.AdditiveBlending}
@@ -86,6 +89,7 @@ function Markers({
             </mesh>
           );
         })}
+      
       {/* Exchanges */}
       {filters.showMarkers &&
         filteredExchanges.map((exchange, idx) => {
@@ -93,13 +97,19 @@ function Markers({
           const color =
             providerColors[exchange.provider] || providerColors.Default;
           return (
-            <group key={`exchange-${exchange.name}`} position={[x, y, z]}>
-              {/* Halo */}
+            <group key={`exchange-${exchange.name}`} position={[x, y, z]} scale={[markerScale, markerScale, markerScale]}>
+              {/* Outer Glow */}
               <mesh>
-                <sphereGeometry args={[markerScale * 1.5, 16, 16]} />
-                <meshBasicMaterial color={color} transparent opacity={0.35} />
+                <sphereGeometry args={[1.6, 16, 16]} />
+                <meshBasicMaterial 
+                  color={color} 
+                  transparent 
+                  opacity={0.25} 
+                  blending={THREE.AdditiveBlending}
+                  depthWrite={false}
+                />
               </mesh>
-              {/* Marker */}
+              {/* Core */}
               <mesh
                 onPointerOver={(e) => {
                   e.stopPropagation();
@@ -113,20 +123,14 @@ function Markers({
                   });
                 }}
                 onPointerOut={() => setHovered(null)}
-                scale={[markerScale, markerScale, markerScale]}
               >
-                <sphereGeometry args={[0.03, 16, 16]} />
-                <meshStandardMaterial
-                  color={color}
-                  emissive={color}
-                  emissiveIntensity={0.8}
-                  metalness={0.5}
-                  roughness={0.2}
-                />
+                <sphereGeometry args={[0.5, 16, 16]} />
+                <meshBasicMaterial color="#ffffff" />
               </mesh>
             </group>
           );
         })}
+      
       {/* Regions */}
       {filters.showMarkers &&
         filteredRegions.map((region, idx) => {
@@ -134,30 +138,58 @@ function Markers({
           const color =
             providerColors[region.provider] || providerColors.Default;
           return (
-            <mesh
-              key={`region-${region.code || idx}`}
-              position={[x, y, z]}
-              onPointerOver={(e) => {
-                e.stopPropagation();
-                setHovered({
-                  type: "region",
-                  name: region.code,
-                  location: region.location,
-                  provider: region.provider,
-                  lat: region.lat,
-                  lng: region.lng,
-                });
-              }}
-              onPointerOut={() => setHovered(null)}
-              scale={[markerScale, markerScale, markerScale]}
-            >
-              <boxGeometry args={[0.04, 0.04, 0.04]} />
-              <meshStandardMaterial color={color} />
-            </mesh>
+            <group key={`region-${region.code || idx}`} position={[x, y, z]} scale={[markerScale, markerScale, markerScale]}>
+              {/* Core */}
+              <mesh
+                onPointerOver={(e) => {
+                  e.stopPropagation();
+                  setHovered({
+                    type: "region",
+                    name: region.code,
+                    location: region.location,
+                    provider: region.provider,
+                    lat: region.lat,
+                    lng: region.lng,
+                  });
+                }}
+                onPointerOut={() => setHovered(null)}
+              >
+                <boxGeometry args={[0.8, 0.8, 0.8]} />
+                <meshBasicMaterial color="#ffffff" />
+              </mesh>
+              {/* Outer Glow */}
+              <mesh>
+                <boxGeometry args={[1.6, 1.6, 1.6]} />
+                <meshBasicMaterial color={color} transparent opacity={0.3} blending={THREE.AdditiveBlending} depthWrite={false} />
+              </mesh>
+            </group>
           );
         })}
     </>
   );
+}
+
+import ThreeGlobe from 'three-globe';
+import countries from '../data/countries.geo.json';
+
+function DottedGlobe() {
+  const globe = useMemo(() => {
+    const g = new ThreeGlobe()
+      .hexPolygonsData(countries.features)
+      .hexPolygonResolution(3)
+      .hexPolygonMargin(0.65)
+      .hexPolygonColor(() => '#48C6EF') // Changed to bright cyan to guarantee visibility
+      .showAtmosphere(false); // We provide our own custom atmosphere
+      
+    // Force material update for glowing effect
+    const globeMaterial = g.globeMaterial() as THREE.MeshStandardMaterial;
+    globeMaterial.color = new THREE.Color('#060A14');
+    globeMaterial.roughness = 0.9;
+    
+    return g;
+  }, []);
+
+  return <primitive object={globe} />;
 }
 
 export default function Map3D({
@@ -192,7 +224,7 @@ export default function Map3D({
     latLngToXYZ(m.lat, m.lng)
   );
   const combinedPositions = [...exchangePositions, ...regionPositions];
-  const adjustedPositions = offsetCloseMarkers(combinedPositions, 0.07);
+  const adjustedPositions = offsetCloseMarkers(combinedPositions, 4.6);
   const adjustedExchangePositions = adjustedPositions.slice(
     0,
     exchangePositions.length
@@ -202,16 +234,47 @@ export default function Map3D({
   );
 
   return (
-    <Canvas camera={{ position: [0, 0, 6], fov: 50 }}>
-      <ambientLight intensity={0.6} />
-      <pointLight position={[10, 10, 10]} />
-      <Stars radius={50} depth={50} count={2200} fade speed={2} />
-      <OrbitControls enableZoom enableRotate />
-      {/* Globe */}
+    <Canvas camera={{ position: [0, 0, 300], fov: 45 }}>
+      <ambientLight intensity={0.2} />
+      <directionalLight position={[150, 150, 75]} intensity={2} color="#ffffff" />
+      <directionalLight position={[-150, -150, -75]} intensity={0.5} color="#48C6EF" />
+      
+      <Stars radius={200} depth={50} count={2000} fade speed={0.5} factor={2} />
+      
+      <OrbitControls 
+        enableZoom 
+        enablePan={false}
+        enableRotate 
+        autoRotate 
+        autoRotateSpeed={0.5} 
+        minDistance={120} 
+        maxDistance={450} 
+      />
+      
+      {/* Atmosphere Glow */}
       <mesh>
-        <sphereGeometry args={[1.5, 64, 64]} />
-        <meshStandardMaterial color="#334155" wireframe />
+        <sphereGeometry args={[104, 64, 64]} />
+        <meshStandardMaterial 
+          color="#0066ff" 
+          transparent 
+          opacity={0.08} 
+          blending={THREE.AdditiveBlending}
+          side={THREE.BackSide}
+          depthWrite={false}
+        />
       </mesh>
+
+      {/* Solid Base Globe */}
+      <mesh>
+        <sphereGeometry args={[100, 64, 64]} />
+        <meshStandardMaterial 
+          color="#0B132B" 
+          roughness={0.9}
+        />
+      </mesh>
+
+      {/* Dotted Continents */}
+      <DottedGlobe />
 
       {/* Draw Latency Connections */}
       {filters.showConnections &&

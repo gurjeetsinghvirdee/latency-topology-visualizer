@@ -17,7 +17,7 @@ const latencyRanges: LatencyRange[] = ["all", "low", "medium", "high"];
 
 export default function ControlPanel({ state, setState }: ControlPanelProps) {
   return (
-    <div className="md:left-4 bg-cyan-900 bg-opacity-90 rounded text-white p-4 w-80 max-w-full z-20 font-sans">
+    <div className="md:left-4 rounded text-white p-2 w-full max-w-full z-20 font-sans">
       {/* Search */}
       <div className="mb-5">
         <label className="block mb-2 font-semibold text-gray-100">

@@ -1,57 +1,77 @@
-import { useEffect, useState, useRef } from "react";
-import mockLatency from "../data/mockLatency.json"; // Your local JSON file
+import { useEffect, useState, useRef, useMemo } from "react";
+import mockLatency from "../data/mockLatency.json";
 
-// Update interface to match your structure
 export interface LatencyPoint {
   timestamp: number;
   latency: number;
-  exchange: string;
-  region: string;
 }
 
 export function useRealTimeMockLatency(
-  intervalMs = 10000,
-  loop = false
-): { history: LatencyPoint[]; latest: LatencyPoint | null; loading: boolean } {
+  selectedExchange: string | null,
+  selectedRegion: string | null,
+  intervalMs = 1000
+) {
   const [history, setHistory] = useState<LatencyPoint[]>([]);
-  const [latest, setLatest] = useState<LatencyPoint | null>(null);
-  const [loading, setLoading] = useState(true);
-  const indexRef = useRef(0);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  // Find baseline latency
+  const baseline = useMemo(() => {
+    if (!selectedExchange || !selectedRegion) return null;
+    const conn = mockLatency.find(
+      (c) => c.exchange === selectedExchange && c.region === selectedRegion
+    );
+    return conn ? conn.latency : 50; // Default to 50 if not found
+  }, [selectedExchange, selectedRegion]);
 
   useEffect(() => {
-    setLoading(false);
-
-    function streamNext() {
-      if (indexRef.current >= mockLatency.length) {
-        if (loop) {
-          indexRef.current = 0;
-          setHistory([]);
-        } else {
-          clearInterval(intervalRef.current!);
-          return;
-        }
-      }
-
-      const raw = mockLatency[indexRef.current];
-
-      // Add `timestamp` to match LatencyPoint type
-      const point: LatencyPoint = {
-        ...raw, // Convert to milliseconds if needed
-        timestamp: Date.now(),
-      };
-
-      setLatest(point);
-      setHistory((prev) => [...prev, point]);
-      indexRef.current++;
+    if (!baseline || !selectedExchange || !selectedRegion) {
+      setHistory([]);
+      return;
     }
 
-    intervalRef.current = setInterval(streamNext, intervalMs);
+    setLoading(true);
 
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-  }, [intervalMs, loop]);
+    // Initial load: generate last 30 data points for a smooth starting chart
+    const now = Date.now();
+    const initialHistory: LatencyPoint[] = [];
+    let currentLatency = baseline;
 
-  return { history, latest, loading };
+    for (let i = 30; i >= 0; i--) {
+      // Random walk with mean reversion
+      const change = (Math.random() - 0.5) * (baseline * 0.2); // Jitter proportional to baseline
+      currentLatency = Math.max(2, currentLatency + change);
+      // Mean reversion towards baseline
+      currentLatency += (baseline - currentLatency) * 0.2;
+
+      initialHistory.push({
+        timestamp: now - i * intervalMs,
+        latency: Math.round(currentLatency),
+      });
+    }
+
+    setHistory(initialHistory);
+    setLoading(false);
+
+    let lastLatency = currentLatency;
+
+    const intervalId = setInterval(() => {
+      setHistory((prev) => {
+        const change = (Math.random() - 0.5) * (baseline * 0.2);
+        lastLatency = Math.max(2, lastLatency + change);
+        lastLatency += (baseline - lastLatency) * 0.2;
+
+        const newPoint = {
+          timestamp: Date.now(),
+          latency: Math.round(lastLatency),
+        };
+
+        // Keep a sliding window of 30 points
+        return [...prev.slice(1), newPoint];
+      });
+    }, intervalMs);
+
+    return () => clearInterval(intervalId);
+  }, [selectedExchange, selectedRegion, baseline, intervalMs]);
+
+  return { history, loading };
 }
