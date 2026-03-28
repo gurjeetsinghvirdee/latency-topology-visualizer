@@ -1,6 +1,6 @@
 export function offsetCloseMarkers(
     positions: [number, number, number][],
-    minDistance: 0.07
+    minDistance: number
 ): [number, number, number][] {
     const adjusted = positions.map(pos => [...pos] as [number, number, number]);
     const n = adjusted.length;
@@ -15,7 +15,7 @@ export function offsetCloseMarkers(
                 const unit = [dx / dist, dy / dist, dz / dist];
                 const offset = (minDistance - dist) / 2;
                 for (let k = 0; k < 3; k++) {
-                    adjusted[i][k] =+ offset * unit[k];
+                    adjusted[i][k] += offset * unit[k];
                     adjusted[j][k] -= offset * unit[k];
                 }
             }

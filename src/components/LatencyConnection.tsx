@@ -81,7 +81,7 @@ export default function LatencyConnection({
   return (
     <group onPointerDown={onPointerDown}>
       {/* The base curved line, semi-transparent */}
-      <line ref={lineRef}>
+      <line ref={lineRef as any}>
         <bufferGeometry>
           <bufferAttribute
             attach="attributes-position"
