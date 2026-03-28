@@ -23,7 +23,6 @@ const providerColors: Record<string, string> = {
 interface Map3DProps {
   setHovered: React.Dispatch<React.SetStateAction<MarkerData | null>>;
   filters: FilterState;
-  selectedConnection: { exchange: string | null; region: string | null };
   onConnectionSelect: (exchange: string, region: string) => void;
 }
 
@@ -195,7 +194,6 @@ function DottedGlobe() {
 export default function Map3D({
   setHovered,
   filters,
-  selectedConnection,
   onConnectionSelect,
 }: Map3DProps) {
   // Prepare filtered exchanges & regions for positions

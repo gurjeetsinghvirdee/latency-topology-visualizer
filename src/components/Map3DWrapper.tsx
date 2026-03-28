@@ -7,7 +7,6 @@ import ControlPanel from './ControlPanel';
 import Tooltip from './ToolTip/Tooltip';
 import LatencyChart from './LatencyChart';
 import StatusPanel from './StatusPanel';
-import { FilterPanel } from './FilterPanel';
 import { useRealTimeMockLatency } from '../hooks/useLiveLatency';
 import { MarkerData } from '../types/marker';
 import { FilterState } from '../types/filter';
@@ -122,7 +121,6 @@ export default function Map3DWrapper() {
         <Map3D
           filters={filters}
           setHovered={setHovered}
-          selectedConnection={selectedConnection}
           onConnectionSelect={handleConnectionSelect}
         />
 

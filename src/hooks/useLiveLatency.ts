@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import mockLatency from "../data/mockLatency.json";
 
 export interface LatencyPoint {

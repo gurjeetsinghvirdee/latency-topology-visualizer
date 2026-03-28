@@ -81,6 +81,7 @@ export default function LatencyConnection({
   return (
     <group onPointerDown={onPointerDown}>
       {/* The base curved line, semi-transparent */}
+      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
       <line ref={lineRef as any}>
         <bufferGeometry>
           <bufferAttribute
