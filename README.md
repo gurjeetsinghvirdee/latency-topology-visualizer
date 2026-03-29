@@ -25,22 +25,7 @@ A next-generation, interactive 3D visualization dashboard for exploring latency 
   </tr>
   <tr>
     <td>
-      <img src="https://github.com/user-attachments/assets/5e936599-2a5f-41a3-8c5b-12141784b610" width=825 height="1000" alt="Desktop View" width="400" />
-    </td>
-  </tr>
-</table>
-
-<table>
-  <tr>
-    <th>Mobile View (1)</th>
-    <th>Mobile View (2)</th>
-  </tr>
-  <tr>
-    <td>
-      <img src="https://github.com/user-attachments/assets/0f6643f7-5af5-411b-af9b-e61c1af547a8" width=400 height="700" alt="Mobile View 1" width="200" />
-    </td>
-    <td>
-      <img src="https://github.com/user-attachments/assets/93b60e81-ffb8-477e-873a-8e2ec284f8d6" width=400 height="700" alt="Mobile View 2" width="200" />
+      <img src="https://github.com/user-attachments/assets/9bc7d819-6a8b-4955-ac24-41b8586e1f7a" width=825 height="1000" alt="Desktop View" width="400" />
     </td>
   </tr>
 </table>
